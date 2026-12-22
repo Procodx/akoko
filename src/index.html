@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go-slow by akoko</title>
+<meta name="claude:search" content="A 3D scroll landing page for Go-slow, a concept digital wristwatch in danfo yellow. Scrolling pulls the watch into 18 parts and locks them back together one by one, then dives into its display, where a traffic timer works. Pick a strap colour near the end.">
+<meta name="description" content="Go-slow is a digital watch for a city that moves when it wants to. Take it apart, part by part.">
+<style>
+/*FONTS*/
+:root{--peri:#93a4f4;--plum:#2a1030;--yellow:#fdb813;--lcd:#b4bfa2;--ink:#17101a;--coral:#ff5a3c;--lagoon:#0b6b63;--pale:#f3ecf7;
+--pick:#93a4f4;--strap:#fdb813;--stripe:#17101a;--endink:#17101a;--gut:clamp(20px,4.4vw,72px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--peri)}
+body{font:500 17px/1.5 "Familjen Grotesk Variable",system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.word,.pickname,.brand{font-family:Danfo,"Familjen Grotesk Variable",serif;font-weight:400;font-variation-settings:"ELSH" var(--e,0);line-height:.92;letter-spacing:-.01em;text-wrap:balance}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:99px}
+#gl{position:fixed;inset:0;width:100%;height:100lvh;z-index:1;pointer-events:none;display:block}
+section{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.front{z-index:2;pointer-events:none}.front :is(a,button){pointer-events:auto}
+.back{z-index:0;margin-bottom:-100vh;margin-bottom:-100svh}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.pill:active{transform:scale(.95)}
+.pill.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px var(--gut);color:var(--navc,var(--ink));transition:color .3s;pointer-events:none}
+nav>*{pointer-events:auto}
+.brand{font-size:30px;text-decoration:none}
+nav button{background:none;border:0;min-height:44px;padding:0 20px;border-radius:99px;box-shadow:inset 0 0 0 2px currentColor;font-weight:600;font-size:15px;cursor:pointer}
+
+/* hero */
+#hero{height:190vh;background:var(--peri)}
+.word{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);white-space:nowrap;font-size:29vw;line-height:.8;color:var(--plum)}
+#w1{position:absolute;inset:0;font-size:min(16.4vw,36vh);line-height:.8;color:var(--plum)}#w1 span{position:absolute;white-space:nowrap}#w1 span:first-child{left:calc(var(--gut) - .03em);top:18%;transform:translateY(calc(var(--sl,0px)*-1))}#w1 span:last-child{right:calc(var(--gut) - .03em);top:43%;transform:translateY(var(--sl,0px))}
+.herotext{position:absolute;left:var(--gut);bottom:clamp(24px,5vh,56px);max-width:330px}
+.herotext p{font-size:clamp(18px,1.5vw,22px);line-height:1.35;margin-bottom:20px}
+.herohint{position:absolute;right:var(--gut);bottom:clamp(24px,5vh,56px);max-width:240px;text-align:right;font-weight:600;line-height:1.35}
+
+/* build */
+#build{height:1450vh;background:var(--plum);color:var(--pale)}
+.cap{position:absolute;left:var(--gut);bottom:clamp(70px,13vh,140px);width:min(560px,46vw);opacity:0;visibility:hidden}
+.cap h2{font-size:clamp(44px,6.6vw,112px);color:var(--yellow);margin-bottom:.32em}
+.cap p{font-size:clamp(17px,1.4vw,21px);line-height:1.42;max-width:25em}
+.count{position:absolute;left:var(--gut);bottom:clamp(22px,4.4vh,44px);display:flex;gap:18px;align-items:center;font-weight:600;font-size:15px;opacity:0}
+.count i{display:block;width:10px;height:18px;border-radius:9px;background:var(--pale);opacity:.22;transition:background .25s,opacity .25s,transform .35s cubic-bezier(.3,2.2,.5,1)}
+.count i.on{background:var(--yellow);opacity:1;transform:scaleY(1.35)}
+.pips{display:flex;gap:5px}
+
+/* inside the screen */
+#screen{height:360vh;background:var(--plum)}
+.lcd{position:absolute;inset:0;background:var(--lcdbg,var(--lcd));opacity:0;visibility:hidden;transition:background .25s;padding:84px var(--gut) clamp(24px,5vh,56px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;pointer-events:auto}
+.lcd canvas{display:block;margin:auto;aspect-ratio:1200/580;height:min(54svh,46vw);max-width:100%;transform-origin:50% 50%}
+.lcdrow{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,5vw,90px);align-items:end}
+.lcd h2{font-size:clamp(40px,5.4vw,92px)}
+.lcd p{max-width:27em;margin-bottom:18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.go{background:var(--coral);color:var(--ink);min-width:172px}
+
+/* rain */
+#rain{height:320vh;background:var(--lagoon);color:#fff}
+#rain .word{font-size:25vw;color:#0e776e}
+.rcap{position:absolute;max-width:470px;opacity:0}
+.rcap h2{font-size:clamp(44px,6vw,104px);color:var(--yellow);margin-bottom:.2em}
+.rcap p{font-size:clamp(17px,1.4vw,21px);line-height:1.42}
+.rcap:nth-child(1){left:var(--gut);top:17vh}.rcap:nth-child(2){right:var(--gut);bottom:12vh}
+
+/* colours */
+#colours{height:170vh;background:var(--pick);transition:background .5s}
+.picks{position:absolute;left:var(--gut);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start}
+.picks p{max-width:22em;margin:0 0 16px;font-size:clamp(17px,1.4vw,21px)}
+.pickname{background:none;border:0;padding:.04em 0;font-size:clamp(58px,min(9.6vw,15vh),150px);cursor:pointer;opacity:.2;transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1),font-variation-settings .45s;text-align:left}
+.pickname:hover{opacity:.5}
+.pickname[aria-pressed=true]{opacity:1;transform:translateX(.12em);--e:100}
+.picks .picknote{margin:18px 0 0;font-weight:600;line-height:1.35;min-height:2.7em}
+
+/* specs */
+#specs{background:var(--ink);color:var(--pale);min-height:120vh;padding:18vh var(--gut) 16vh}
+#specs>div{position:relative;z-index:2;width:min(640px,56%)}
+#specs h2{font-size:clamp(44px,6vw,100px);color:var(--yellow);margin-bottom:.5em}
+dl{border-top:1px solid #f3ecf74d}
+dl div{display:grid;grid-template-columns:9em 1fr;gap:20px;padding:17px 0;border-bottom:1px solid #f3ecf74d}
+dt{opacity:.72}dd{font-weight:600;font-size:19px;line-height:1.35}
+
+/* the page becomes the strap */
+#end{height:190vh;background:var(--strap);color:var(--endink);transition:background .5s}
+#end .band{position:absolute;top:0;bottom:0;left:50%;width:var(--sw,6vw);margin-left:calc(var(--sx,9vw)*-1);transform:translateX(-50%);background:var(--stripe);transition:background .5s}
+#end .band+.band{margin-left:var(--sx,9vw)}
+.endl{position:absolute;left:var(--gut);bottom:clamp(24px,6vh,64px);width:min(33vw,480px)}
+.endl h2{font-size:clamp(48px,6.4vw,112px);margin-bottom:.3em}
+.endr{position:absolute;right:var(--gut);bottom:clamp(24px,6vh,64px);max-width:270px;text-align:right}
+.endr p{margin-bottom:18px}
+.nogl #gl{display:none}.nogl section{height:auto!important}.nogl .cap,.nogl .rcap,.nogl .lcd{position:static;opacity:1!important;visibility:visible!important;transform:none!important;width:auto;padding:24px var(--gut)}.nogl .pin{position:relative;height:auto;min-height:60vh}
+
+@media(max-width:760px){
+ #w1{font-size:20.3vw}#w1 span:first-child{top:10.5%}#w1 span:last-child{top:10.5%}#rain .word{font-size:31vw;top:50%}
+ .herotext{right:var(--gut)}.herohint{display:none}
+ .cap{width:auto;right:var(--gut);bottom:84px}.cap h2{font-size:clamp(42px,13vw,64px)}
+ .count i{width:6px;height:14px}.pips{gap:3px}.count{gap:12px}
+ .lcdrow{grid-template-columns:1fr;gap:12px}.lcd canvas{height:auto;width:100%}.lcd h2{font-size:12.5vw}
+ .rcap{left:var(--gut)!important;right:var(--gut)!important}.rcap:nth-child(1){top:84px}.rcap:nth-child(2){bottom:36px}
+ .picks{top:auto;bottom:18px;right:var(--gut);transform:none}.pickname{font-size:clamp(46px,8.4svh,74px)}.picks p:first-child{display:none}.picks .picknote{margin-top:10px}
+ #specs{padding-top:84svh}#specs>div{width:auto}dl div{grid-template-columns:7em 1fr}
+ .endl{width:auto;right:var(--gut);bottom:190px}.endl h2{font-size:13vw;margin:0}.endr{left:var(--gut);text-align:left;max-width:none;bottom:28px}
+ #end .band{opacity:.0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="#hero">akoko</a><button id="snd" type="button" aria-pressed="false">Sound off</button></nav>
+<canvas id="gl" role="img" aria-label="A yellow and black digital wristwatch in 3D that comes apart and reassembles as you scroll"></canvas>
+<main>
+<section id="hero">
+  <div class="pin back"><h1 id="w1" aria-label="go-slow"><span>go-</span><span>slow</span></h1></div>
+  <div class="pin front">
+    <div class="herotext"><p>A digital watch for a city that moves when it wants to.</p><a class="pill" href="#colours">Pick your colour</a></div>
+    <p class="herohint">Scroll gently.<br>It comes apart.</p>
+  </div>
+</section>
+<section id="build"><div class="pin front" id="caps"></div></section>
+<section id="screen"><div class="pin front">
+  <div class="lcd" id="lcdp">
+    <canvas id="big" role="img" aria-label="The watch display, showing the current time or the running timer"></canvas>
+    <div class="lcdrow"><h2>Stuck in traffic? Time it.</h2>
+      <div><p id="say">Press start when the road stops moving. Press again when it lets you go.</p>
+      <div class="btns"><button class="pill go" id="go" type="button">Start timer</button><button class="pill line" id="rst" type="button">Show the time</button><button class="pill line" id="lite" type="button" aria-pressed="false">Light on</button></div></div>
+    </div>
+  </div></div></section>
+<section id="rain">
+  <div class="pin back"><div class="word" id="w2" aria-hidden="true">July</div></div>
+  <div class="pin front"><div class="rcap"><h2>Then it rained for a month.</h2><p>Every gap you saw close has a seal in it. Rain, sweat, the car wash that misses the car: all outside.</p></div>
+  <div class="rcap"><h2>Still ticking.</h2><p>Tested to 10 bar. Swim in it, bathe in it, forget it in your jeans.</p></div></div>
+</section>
+<section id="colours"><div class="pin front">
+  <div class="picks"><p>Four straps, named after four ways to get home.</p>
+  <button class="pickname" type="button" data-c="danfo" aria-pressed="true">Danfo</button><button class="pickname" type="button" data-c="brt" aria-pressed="false">BRT</button><button class="pickname" type="button" data-c="keke" aria-pressed="false">Keke</button><button class="pickname" type="button" data-c="ferry" aria-pressed="false">Ferry</button><p class="picknote" id="note" aria-live="polite"></p></div></div></section>
+<section id="specs"><div><h2>The plain facts</h2>
+<dl><div><dt>Case</dt><dd>43 × 50 × 12 mm, glass-filled nylon</dd></div><div><dt>Crystal</dt><dd>Domed mineral glass in a steel ring</dd></div><div><dt>Water</dt><dd>10 bar</dd></div><div><dt>Battery</dt><dd>One CR2025 cell, about seven years</dd></div><div><dt>Accuracy</dt><dd>Within 15 seconds a month</dd></div><div><dt>Strap</dt><dd>Soft rubber, seven holes, fits 140 to 215 mm wrists</dd></div><div><dt>Weight</dt><dd>58 g</dd></div></dl></div></section>
+<section id="end">
+  <div class="pin back"><div class="band"></div><div class="band"></div></div>
+  <div class="pin front"><div class="endl"><h2>You will get there.</h2></div>
+  <div class="endr"><p>Go-slow is a concept watch by akoko, designed around Lagos.</p><a class="pill" href="#build" id="again">Take it apart again</a></div></div>
+</section>
+</main>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
